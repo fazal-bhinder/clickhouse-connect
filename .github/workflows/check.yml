@@ -1,0 +1,24 @@
+name: check
+on:
+  push:
+    branches: ['ci/**']
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix: { shard: [0, 1, 2, 3] }
+    env: { SHARD: "${{ matrix.shard }}", SHARDS: "4" }
+    steps:
+      - uses: actions/checkout@v6
+        with: { path: ci }
+      - uses: actions/checkout@v6
+        with: { ref: 'nullable-simple-aggregate-dtypes', path: src, fetch-depth: 0, persist-credentials: false }
+      - uses: actions/setup-python@v6
+        with: { python-version: '3.12' }
+      - name: script
+        working-directory: src
+        run: bash -eo pipefail ../ci/run.sh
